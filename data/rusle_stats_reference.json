@@ -1,0 +1,21 @@
+{
+  "description": "Statistiques précédemment obtenues par GeoServer WPS ras:RasterZonalStatistics sur maroc:erosion_rusle et maroc:Maroc_limite. Valeurs extraites de la table partagée dans la conversation. Ce fichier n'est pas un recalcul en direct.",
+  "date": "2026-11-19",
+  "layer": "maroc:erosion_rusle",
+  "zones": "maroc:Maroc_limite",
+  "unit": "Unité du raster d'érosion à vérifier",
+  "rows": [
+    {"region":"Tangier-Tetouan-Al Hoceima","moyenne":4.333780762015259,"maximum":157.42520141601562},
+    {"region":"Rabat-Salé-Kenitra","moyenne":3.1508608228973407,"maximum":103.933837890625},
+    {"region":"Fes-Meknes","moyenne":2.7438562575420034,"maximum":139.95895385742188},
+    {"region":"Marrakech-Safi","moyenne":2.4947134618270073,"maximum":205.46815490722656},
+    {"region":"Béni Mellal-Khénifra","moyenne":1.706185003349128,"maximum":185.806640625},
+    {"region":"Souss-Massa","moyenne":0.7740473947971332,"maximum":209.53163146972656},
+    {"region":"Drâa-Tafilalet","moyenne":0.372263899163133,"maximum":183.84768676757812},
+    {"region":"Casablanca-Settat","moyenne":0.31215338959283645,"maximum":89.96975708007812},
+    {"region":"Oriental","moyenne":0.12537859967657755,"maximum":109.74861907958984},
+    {"region":"Guelmim-Oued Noun","moyenne":0.05312679365642827,"maximum":2.4665706157684326},
+    {"region":"Dakhla-Oued Ed-Dahab","moyenne":0.00431205625577789,"maximum":0.5189459919929504},
+    {"region":"Laâyoune-Sakia El Hamra","moyenne":0.003531631444537718,"maximum":0.29994869232177734}
+  ]
+}
