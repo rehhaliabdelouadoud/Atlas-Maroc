@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Atlas Maroc | Géoportail environnemental et climatique</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
+  <link rel="stylesheet" href="style.css?v=1.0.0">
+  <script defer src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
+  <script defer src="app.js?v=1.0.0"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="Géoportail environnemental et climatique du Maroc">
+      <span class="brand-logo">AM<span class="brand-dot">.</span></span>
+      <span class="brand-copy"><strong>ATLAS MAROC</strong><small>Environnement &amp; climat</small></span>
+    </div>
+    <nav class="topnav" aria-label="Rubriques principales">
+      <button class="topnav-btn active" data-panel="layers" type="button">Explorer</button>
+      <button class="topnav-btn" data-panel="climate" type="button">Climat</button>
+      <button class="topnav-btn" data-panel="compare" type="button">Comparer</button>
+      <button class="topnav-btn" data-panel="wps" type="button">Analyses WPS</button>
+      <button class="topnav-btn" data-panel="info" type="button">Métadonnées</button>
+    </nav>
+    <div class="topbar-right"><span id="serviceLight" class="status-light"></span><span id="serviceLabel" class="service-label">Vérification des services…</span><button id="toggleSidebar" type="button" class="icon-btn mobile-nav" title="Afficher/masquer le panneau" aria-label="Afficher le panneau">☰</button></div>
+  </header>
+
+  <div class="app-layout">
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-intro">
+        <span class="eyebrow">IAV HASSAN II · PROJET WEBMAPPING</span>
+        <h1>Le Maroc, <em>à la carte.</em></h1>
+        <p>Explorez l'érosion, la biomasse forestière et les projections climatiques dans un seul géoportail.</p>
+        <div class="stat-strip"><span><strong>24</strong> rasters</span><span><strong>12</strong> régions</span><span><strong>4</strong> horizons</span></div>
+      </div>
+
+      <section class="panel active" id="panel-layers" aria-label="Exploration des couches">
+        <div class="section-title"><div><span class="eyebrow">CATALOGUE</span><h2>Explorer les couches</h2></div><button class="quiet-btn" id="clearLayers" type="button">Tout masquer</button></div>
+        <label class="field-label" for="layerSearch">Rechercher une couche</label>
+        <input id="layerSearch" type="search" placeholder="RUSLE, température, sécheresse…" autocomplete="off">
+        <div class="active-summary"><span id="activeCount">0 couche active</span><button type="button" id="showMorocco" class="text-action">Cadrer sur le Maroc ↗</button></div>
+        <div id="layerCatalogue" class="catalogue" aria-live="polite"></div>
+      </section>
+
+      <section class="panel" id="panel-climate" aria-label="Scénarios climatiques">
+        <span class="eyebrow">EXPLORATEUR TEMPOREL</span><h2>Scénarios &amp; horizons</h2>
+        <p class="help">Choisissez l'indicateur, le scénario SSP et l'horizon. La carte transmet le paramètre <code>TIME</code> aux mosaïques temporelles.</p>
+        <label class="field-label" for="climateVariable">Indicateur climatique</label>
+        <select id="climateVariable"></select>
+        <label class="field-label" for="climateScenario">Scénario</label>
+        <select id="climateScenario"></select>
+        <label class="field-label" for="climateYear">Horizon</label>
+        <select id="climateYear"><option value="2030">2030</option><option value="2050" selected>2050</option><option value="2070">2070</option><option value="2090">2090</option></select>
+        <div class="info-note" id="timeInfo">Les dates effectivement publiées sont vérifiées à partir de WMS GetCapabilities.</div>
+        <button type="button" class="primary-btn full" id="applyClimate">Afficher cette projection</button>
+        <button type="button" class="subtle-btn full" id="stepClimate">Horizon suivant →</button>
+        <div class="subsection"><h3>Lecture des scénarios</h3><p class="help"><strong>SSP2-4.5</strong> : trajectoire intermédiaire d'émissions. <strong>SSP5-8.5</strong> : trajectoire d'émissions très élevées. Les horizons représentent les dates disponibles dans les mosaïques, pas des prévisions météorologiques.</p></div>
+      </section>
+
+      <section class="panel" id="panel-compare" aria-label="Comparaison cartographique">
+        <span class="eyebrow">CARTES SYNCHRONISÉES</span><h2>Comparer deux approches</h2>
+        <p class="help">Deux cartes avec le même centre et le même zoom. Le volet gauche contient les couches activées ; le volet droit affiche la couche de comparaison.</p>
+        <label class="field-label" for="compareLayer">Couche à droite</label>
+        <select id="compareLayer"></select>
+        <label class="field-label" for="compareOpacity">Transparence à droite <span id="compareOpacityValue">85 %</span></label>
+        <input id="compareOpacity" type="range" min="10" max="100" value="85" step="5">
+        <button type="button" class="primary-btn full" id="toggleCompare">Activer la comparaison</button>
+        <button type="button" class="subtle-btn full" id="comparePreset">Comparer RUSLE / Arnoldus</button>
+        <div class="info-note">Pour une comparaison scientifique, les unités, résolutions et méthodes des deux couches doivent être prises en compte.</div>
+      </section>
+
+      <section class="panel" id="panel-wps" aria-label="Traitement WPS">
+        <span class="eyebrow">ANALYSE SPATIALE À LA DEMANDE</span><h2>Statistiques zonales</h2>
+        <p class="help">GeoServer exécute <code>ras:RasterZonalStatistics</code> en croisant le raster choisi avec les régions WFS.</p>
+        <label class="field-label" for="wpsLayer">Raster à analyser</label>
+        <select id="wpsLayer"></select>
+        <label class="field-label" for="wpsRegion">Étendue de l'analyse</label>
+        <select id="wpsRegion"><option value="all">Les 12 régions</option><option value="selected">La région sélectionnée sur la carte</option></select>
+        <div class="wps-buttons"><button id="wpsCached" class="primary-btn" type="button">Afficher le résultat disponible</button><button id="wpsRun" class="outline-btn" type="button">Lancer le vrai WPS</button></div>
+        <div class="wps-buttons small"><button id="wpsExport" class="subtle-btn" type="button" disabled>Exporter CSV</button><button id="wpsClearCache" class="subtle-btn" type="button">Vider le cache local</button></div>
+        <p id="wpsStatus" class="operation-status" role="status" aria-live="polite">Prêt pour une analyse.</p>
+        <div class="info-note"><strong>Performance :</strong> les résultats déjà calculés sont rapides à afficher ; un nouveau WPS sur le raster complet peut prendre plusieurs minutes. Le bouton de recalcul envoie réellement une requête au serveur.</div>
+        <div id="wpsResults" class="wps-results"></div>
+      </section>
+
+      <section class="panel" id="panel-info" aria-label="Informations et métadonnées">
+        <span class="eyebrow">FICHES DES DONNÉES</span><h2>Méthodes &amp; métadonnées</h2>
+        <label class="field-label" for="metadataLayer">Couche à consulter</label>
+        <select id="metadataLayer"></select>
+        <div id="metadataContent" class="metadata-content"></div>
+        <div class="subsection"><h3>Services OGC</h3><div class="link-stack"><a id="linkWmsCapabilities" target="_blank" rel="noopener noreferrer">WMS GetCapabilities ↗</a><a id="linkWfsCapabilities" target="_blank" rel="noopener noreferrer">WFS GetCapabilities ↗</a><a id="linkWmtsCapabilities" target="_blank" rel="noopener noreferrer">WMTS GetCapabilities ↗</a><a id="linkWpsCapabilities" target="_blank" rel="noopener noreferrer">WPS GetCapabilities ↗</a></div></div>
+        <div class="info-note">Les fiches pédagogiques affichées ici ne remplacent pas des enregistrements ISO 19115 complets. Ces derniers doivent être rédigés, validés et publiés séparément dans GeoServer.</div>
+      </section>
+    </aside>
+
+    <main class="map-workspace" aria-label="Cartographie">
+      <div class="map-toolbar">
+        <div class="toolbar-title"><strong id="mapTitle">Carte environnementale</strong><span id="mapSubtitle">Géoportail du Maroc</span></div>
+        <div class="toolbar-actions">
+          <label class="compact-label" for="basemapSelect">Fond</label>
+          <select id="basemapSelect" class="compact-select"><option value="osm">OpenStreetMap</option><option value="plain">Fond neutre</option></select>
+          <button id="btnHome" type="button" class="tool-btn" title="Cadrer sur le Maroc">⌖ <span>Maroc</span></button>
+          <button id="btnIdentify" type="button" class="tool-btn active" title="Interroger les couches">◎ <span>Interroger</span></button>
+          <button id="btnDistance" type="button" class="tool-btn" title="Mesurer une distance">↔ <span>Distance</span></button>
+          <button id="btnArea" type="button" class="tool-btn" title="Mesurer une surface">▱ <span>Surface</span></button>
+          <button id="btnClearMeasures" type="button" class="tool-btn" title="Effacer les mesures">×</button>
+        </div>
+      </div>
+      <div class="map-container" id="mapContainer">
+        <div class="map-pane map-pane-left"><div class="map-corner-label" id="leftMapLabel">Carte principale</div><div class="map-canvas" id="mapLeft"></div></div>
+        <div class="map-pane map-pane-right" id="rightPane" hidden><div class="map-corner-label" id="rightMapLabel">Carte comparative</div><div class="map-canvas" id="mapRight"></div></div>
+        <div class="map-legend" id="legendPanel"><div class="floating-head"><strong>Légendes</strong><button type="button" id="legendToggle" class="mini-btn" aria-label="Masquer les légendes">−</button></div><div id="legendContent" class="legend-list"><p class="muted">Activez une couche pour voir sa légende.</p></div></div>
+      </div>
+      <div class="map-footer"><span id="mouseCoords">Longitude — · Latitude —</span><span id="scaleLabel">Projection : EPSG:3857</span><span id="footerStatus">Prêt</span></div>
+    </main>
+
+    <aside id="detailSidebar" class="detail-sidebar">
+      <div class="detail-head"><div><span class="eyebrow">INSPECTION</span><h2>Informations</h2></div><button type="button" id="detailClose" class="icon-btn" aria-label="Fermer les informations">×</button></div>
+      <div id="detailContent"><p class="help">Cliquez sur une région ou sur le raster pour examiner ses informations.</p></div>
+    </aside>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
